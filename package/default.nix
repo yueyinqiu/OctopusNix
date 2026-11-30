@@ -4,8 +4,6 @@
   fetchFromGitHub,
   dotnetCorePackages,
   clang,
-  zlib,
-  icu,
   openssl,
 }:
 
@@ -28,7 +26,11 @@ buildDotnetModule (finalAttrs: {
   strictDeps = true;
   __structuredAttrs = true;
 
-  dotnetFlags = [ "-p:PublishAot=true" ];
+  dotnetFlags = [
+    "-p:PublishAot=true"
+    "-p:DebugType=None"
+    "-p:DebugSymbols=false"
+  ];
 
   executables = [
     "Octopus"
@@ -36,12 +38,9 @@ buildDotnetModule (finalAttrs: {
   ];
 
   selfContainedBuild = true;
+
   nativeBuildInputs = [ clang ];
-  buildInputs = [
-    zlib
-    icu
-    openssl
-  ];
+  runtimeDeps = [ openssl ];
 
   meta = {
     description = "Cross-platform terminal & AI coding agent workbench";
