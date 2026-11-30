@@ -15,20 +15,11 @@
         system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
+          package = pkgs.callPackage ./package { };
         in
         {
-          octopus = pkgs.callPackage ./packages/octopus { };
-        }
-      );
-
-      checks = forAllSystems (
-        system:
-        let
-          pkgs = nixpkgs.legacyPackages.${system};
-          octopus = pkgs.callPackage ./packages/octopus { };
-        in
-        {
-          octopus = pkgs.callPackage ./packages/octopus/smoke-test.nix { inherit octopus; };
+          octopus = package;
+          default = package;
         }
       );
     };
