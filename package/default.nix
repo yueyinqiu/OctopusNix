@@ -25,10 +25,9 @@ buildDotnetModule (finalAttrs: {
 
   nugetDeps = ./deps.json;
 
-  # Enable NativeAOT for restore *and* build/publish. The key bit is that the
-  # configure-phase `dotnet restore` must run with PublishAot=true, so the
-  # NativeAOT runtime pack lands in project.assets.json (Octopus' csproj only
-  # turns PublishAot on for Configuration==Release, and restore runs as Debug).
+  strictDeps = true;
+  __structuredAttrs = true;
+
   dotnetFlags = [ "-p:PublishAot=true" ];
 
   executables = [
@@ -36,32 +35,19 @@ buildDotnetModule (finalAttrs: {
     "octopus-signal"
   ];
 
-  # NativeAOT is inherently self-contained; this also stops buildDotnetModule's
-  # fixup from wrapping the binaries with DOTNET_ROOT / dotnet-runtime (which
-  # would otherwise drag the whole .NET runtime into the runtime closure).
   selfContainedBuild = true;
-
-  # clang + zlib/icu/openssl are needed for the NativeAOT link step.
   nativeBuildInputs = [ clang ];
-
   buildInputs = [
     zlib
     icu
     openssl
   ];
 
-  strictDeps = true;
-  __structuredAttrs = true;
-
-  meta = with lib; {
+  meta = {
     description = "Cross-platform terminal & AI coding agent workbench";
     homepage = "https://github.com/AIDotNet/Octopus";
-    license = licenses.mit;
+    license = lib.licenses.mit;
     mainProgram = "Octopus";
-    platforms = [
-      "x86_64-linux"
-      "aarch64-linux"
-    ];
     maintainers = [ ];
   };
 })
